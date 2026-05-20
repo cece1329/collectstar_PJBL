@@ -8,7 +8,7 @@ let player, platforms, stars, bombs;
 let score = 0, scoreText, levelText, cursors;
 let level = 1;
 let lives = 3;
-let livesText;
+let livesText, keys;
 
 function preload() {
     this.load.image('sky', 'assets/sky.png');
@@ -48,20 +48,21 @@ function create() {
     this.physics.add.collider(player, bombs, hitBomb, null, this);
     this.physics.add.overlap(player, stars, collectStar, null, this);
     cursors = this.input.keyboard.createCursorKeys();
+    keys = this.input.keyboard.addKeys('W,A,S,D');
 }
 
 function update() {
-    if (cursors.left.isDown) {
+    if (cursors.left.isDown || keys.A.isDown) {
         player.setVelocityX(-160);
         player.anims.play('left', true);
-    } else if (cursors.right.isDown) {
+    } else if (cursors.right.isDown || keys.D.isDown) {
         player.setVelocityX(160);
         player.anims.play('right', true);
     } else {
         player.setVelocityX(0);
         player.anims.play('turn');
     }
-    if (cursors.up.isDown && player.body.touching.down) {
+    if ((cursors.up.isDown || keys.W.isDown) && player.body.touching.down) {
         player.setVelocityY(-330);
     }
 }
