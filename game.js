@@ -99,3 +99,5 @@ function hitBomb(player, bomb) {
         player.setPosition(100, 450);
     }
 }
+
+// Game selesai dibuat
