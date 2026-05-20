@@ -56,3 +56,9 @@ function update() {
         player.setVelocityY(-330);
     }
 }
+
+function collectStar(player, star) {
+    star.disableBody(true, true);
+    score += 10;
+    scoreText.setText('Score: ' + score);
+}
