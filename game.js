@@ -7,6 +7,8 @@ const game = new Phaser.Game(config);
 let player, platforms, stars, bombs;
 let score = 0, scoreText, levelText, cursors;
 let level = 1;
+let lives = 3;
+let livesText;
 
 function preload() {
     this.load.image('sky', 'assets/sky.png');
@@ -37,6 +39,7 @@ function create() {
 
     scoreText = this.add.text(16, 16, 'Score: 0', { fontSize: '24px', fill: '#fff' });
     levelText = this.add.text(650, 16, 'Level: 1', { fontSize: '24px', fill: '#fff' });
+    livesText = this.add.text(650, 50, 'Lives: 3', { fontSize: '24px', fill: '#ff4444' });
 
     this.physics.add.collider(player, platforms);
     this.physics.add.collider(stars, platforms);
@@ -80,8 +83,18 @@ function collectStar(player, star) {
 }
 
 function hitBomb(player, bomb) {
-    this.physics.pause();
-    player.setTint(0xff0000);
-    player.anims.play('turn');
-    this.add.text(400, 300, 'GAME OVER', { fontSize: '64px', fill: '#ff0000' }).setOrigin(0.5);
+    lives--;
+    livesText.setText('Lives: ' + lives);
+    bomb.disableBody(true, true);
+    if (lives <= 0) {
+        this.physics.pause();
+        player.setTint(0xff0000);
+        this.add.text(400, 300, 'GAME OVER', { fontSize: '64px', fill: '#ff0000' }).setOrigin(0.5);
+        this.add.text(400, 360, 'Press R to Restart', { fontSize: '24px', fill: '#fff' }).setOrigin(0.5);
+        this.input.keyboard.once('keydown-R', () => this.scene.restart());
+    } else {
+        player.setTint(0xff0000);
+        this.time.delayedCall(500, () => player.clearTint());
+        player.setPosition(100, 450);
+    }
 }
