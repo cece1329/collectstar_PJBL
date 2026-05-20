@@ -5,7 +5,8 @@ const config = {
 };
 const game = new Phaser.Game(config);
 let player, platforms, stars, bombs;
-let score = 0, scoreText, cursors;
+let score = 0, scoreText, levelText, cursors;
+let level = 1;
 
 function preload() {
     this.load.image('sky', 'assets/sky.png');
@@ -34,7 +35,8 @@ function create() {
     stars = this.physics.add.group({ key: 'star', repeat: 11, setXY: { x: 12, y: 0, stepX: 70 } });
     stars.children.iterate(child => child.setBounceY(Phaser.Math.FloatBetween(0.4, 0.8)));
 
-    scoreText = this.add.text(16, 16, 'Score: 0', { fontSize: '32px', fill: '#000' });
+    scoreText = this.add.text(16, 16, 'Score: 0', { fontSize: '24px', fill: '#fff' });
+    levelText = this.add.text(650, 16, 'Level: 1', { fontSize: '24px', fill: '#fff' });
 
     this.physics.add.collider(player, platforms);
     this.physics.add.collider(stars, platforms);
@@ -67,7 +69,13 @@ function collectStar(player, star) {
     scoreText.setText('Score: ' + score);
 
     if (stars.countActive(true) === 0) {
+        level++;
+        levelText.setText('Level: ' + level);
         stars.children.iterate(child => child.enableBody(true, child.x, 0, true, true));
+        let bomb = bombs.create(Phaser.Math.Between(50,750), 0, 'bomb');
+        bomb.setBounce(1);
+        bomb.setCollideWorldBounds(true);
+        bomb.setVelocity(Phaser.Math.Between(-200,200), 20);
     }
 }
 
