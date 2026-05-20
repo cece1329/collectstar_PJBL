@@ -4,13 +4,14 @@ const config = {
     scene: { preload: preload, create: create, update: update }
 };
 const game = new Phaser.Game(config);
-let player, platforms, stars;
+let player, platforms, stars, bombs;
 let score = 0, scoreText, cursors;
 
 function preload() {
     this.load.image('sky', 'assets/sky.png');
     this.load.image('ground', 'assets/platform.png');
     this.load.image('star', 'assets/star.png');
+    this.load.image('bomb', 'assets/bomb.png');
     this.load.spritesheet('dude', 'assets/dude.png', { frameWidth: 32, frameHeight: 48 });
 }
 
@@ -37,6 +38,9 @@ function create() {
 
     this.physics.add.collider(player, platforms);
     this.physics.add.collider(stars, platforms);
+    bombs = this.physics.add.group();
+    this.physics.add.collider(bombs, platforms);
+    this.physics.add.collider(player, bombs, hitBomb, null, this);
     this.physics.add.overlap(player, stars, collectStar, null, this);
     cursors = this.input.keyboard.createCursorKeys();
 }
@@ -65,4 +69,11 @@ function collectStar(player, star) {
     if (stars.countActive(true) === 0) {
         stars.children.iterate(child => child.enableBody(true, child.x, 0, true, true));
     }
+}
+
+function hitBomb(player, bomb) {
+    this.physics.pause();
+    player.setTint(0xff0000);
+    player.anims.play('turn');
+    this.add.text(400, 300, 'GAME OVER', { fontSize: '64px', fill: '#ff0000' }).setOrigin(0.5);
 }
